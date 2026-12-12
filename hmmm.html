@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Pink Envelope & Flower Burst</title>
+    <!-- Tailwind CSS for layout and utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for cute handwritten and serif typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Aesthetic Styles & Animations */
+        :root {
+            --bg-pink-light: #ffeef2;
+            --bg-pink-mid: #ffd6e0;
+            --bg-pink-deep: #ffccd5;
+            --env-body: #ffb3c1;
+            --env-flap: #ff8fa3;
+            --env-left: #ff9ebb;
+            --env-right: #ff85a1;
+            --env-bottom: #ff758f;
+            --seal-color: #c9184a;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top left, #fff0f3 0%, #ffd6e0 45%, #ffb3c6 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Floating Soft Bokeh / Sparkle Background Elements */
+        .bg-sparkle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: floatSlow 8s infinite ease-in-out;
+        }
+
+        /* Ambient Background Flowers */
+        .bg-flower {
+            position: absolute;
+            pointer-events: none;
+            will-change: transform;
+            filter: drop-shadow(0 4px 10px rgba(255, 117, 143, 0.15));
+            animation: driftFlower 14s infinite ease-in-out;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.4; }
+            50% { transform: translate3d(0, -25px, 0) scale(1.15); opacity: 0.85; }
+        }
+
+        @keyframes driftFlower {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+            33% { transform: translate3d(12px, -18px, 0) rotate(12deg) scale(1.05); }
+            66% { transform: translate3d(-10px, -10px, 0) rotate(-10deg) scale(0.97); }
+        }
+
+        /* Subtle Polka Dot Pattern Overlay */
+        .polka-overlay {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 2px, transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        /* 3D Perspective Container for the Envelope */
+        .envelope-stage {
+            perspective: 1200px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .envelope-stage:hover:not(.is-open) {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        /* Main Envelope Wrapper */
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 210px;
+            background-color: var(--env-body);
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 20px 45px rgba(201, 24, 74, 0.22), 0 8px 16px rgba(255, 117, 143, 0.2);
+            cursor: pointer;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 380px;
+                height: 245px;
+            }
+        }
+
+        /* Shift envelope down slightly when open so the popped-up letter stays centered */
+        .envelope-stage.is-open {
+            transform: translateY(155px);
+        }
+
+        /* Top Flap (Opens in 3D) */
+        .flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #ff758f 0%, #ff8fa3 100%);
+            clip-path: polygon(0 0, 50% 58%, 100% 0);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 5;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .envelope-stage.is-open .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Left, Right, and Bottom Pocket Flaps */
+        .flap-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ffa6c1 0%, #ff8fab 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+            z-index: 3;
+            border-radius: 0 0 0 16px;
+            pointer-events: none;
+        }
+
+        .flap-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #ff9ebb 0%, #ff85a1 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+            z-index: 3;
+            border-radius: 0 0 16px 0;
+            pointer-events: none;
+        }
+
+        .flap-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #ff758f 0%, #ff8fa3 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            z-index: 4;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 -4px 12px rgba(201, 24, 74, 0.1);
+            pointer-events: none;
+        }
+
+        /* Cute Heart Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 54px;
+            height: 54px;
+            background: radial-gradient(circle at 35% 35%, #ff4d6d, #c9184a);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(164, 19, 60, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            border: 3px solid #a4133c;
+            transition: transform 0.4s ease, opacity 0.35s ease;
+        }
+
+        .envelope:hover:not(.is-open) .wax-seal {
+            transform: translate(-50%, -50%) scale(1.12) rotate(-6deg);
+        }
+
+        .envelope-stage.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* The Letter Inside */
+        .letter {
+            position: absolute;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%) translateY(0);
+            width: 90%;
+            height: 88%;
+            background: #fffdfd;
+            background-image: linear-gradient(#ffe5ec 1px, transparent 1px);
+            background-size: 100% 32px;
+            background-attachment: local;
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            z-index: 2;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s,
+                        height 0.65s ease 0.25s,
+                        width 0.65s ease 0.25s,
+                        box-shadow 0.5s ease 0.25s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 2px solid #ffccd5;
+            overflow: hidden;
+        }
+
+        /* Polaroid Picture Tucked Inside Alongside the Letter */
+        .photo-card {
+            position: absolute;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%) translateY(0) scale(0.82) rotate(0deg);
+            width: 175px;
+            background: #ffffff;
+            padding: 10px 10px 14px;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(201, 24, 74, 0.14);
+            border: 2px solid #ffe5ec;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.32s,
+                        opacity 0.45s ease 0.3s,
+                        box-shadow 0.5s ease 0.32s;
+        }
+
+        /* Popped-up State for the Picture (Positioned to the Side of the Letter) */
+        .envelope-stage.is-open .photo-card {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 11;
+            transform: translateX(calc(-50% + 125px)) translateY(-445px) scale(0.95) rotate(6deg);
+            box-shadow: 0 18px 36px rgba(201, 24, 74, 0.24);
+        }
+
+        /* Popped-up State for the Letter (Tall & Scrollable for Long Messages) */
+        .envelope-stage.is-open .letter {
+            transform: translateX(-50%) translateY(-165px);
+            width: min(92vw, 460px);
+            height: min(56vh, 450px);
+            padding: 24px 26px 24px;
+            z-index: 10;
+            box-shadow: 0 24px 50px rgba(201, 24, 74, 0.26);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            justify-content: flex-start;
+            user-select: text;
+            cursor: auto;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-stage.is-open {
+                transform: translateY(185px);
+            }
+
+            .envelope-stage.is-open .letter {
+                transform: translateX(calc(-50% - 105px)) translateY(-225px);
+                width: min(58vw, 490px);
+                height: min(68vh, 550px);
+                padding: 30px 34px 28px;
+            }
+
+            .envelope-stage.is-open .photo-card {
+                width: 225px;
+                padding: 12px 12px 18px;
+                transform: translateX(calc(-50% + 255px)) translateY(-270px) scale(1) rotate(5deg);
+            }
+        }
+
+        /* Cute Pink Scrollbar for Long Letters */
+        .letter::-webkit-scrollbar {
+            width: 7px;
+        }
+        .letter::-webkit-scrollbar-track {
+            background: rgba(255, 229, 236, 0.45);
+            border-radius: 9999px;
+            margin: 10px 0;
+        }
+        .letter::-webkit-scrollbar-thumb {
+            background: #ff8fa3;
+            border-radius: 9999px;
+        }
+        .letter::-webkit-scrollbar-thumb:hover {
+            background: #ff758f;
+        }
+
+        .handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Flower Burst Particle Styles */
+        .burst-flower {
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 50;
+            will-change: transform, opacity;
+            filter: drop-shadow(0 3px 5px rgba(201, 24, 74, 0.16));
+        }
+
+        /* Gentle Pulse for Instruction Badge */
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-pulse-soft {
+            animation: pulseSoft 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="polka-overlay relative flex flex-col items-center justify-center min-h-screen px-4">
+
+    <!-- Decorative Floating Sparkles Container -->
+    <div id="sparkles-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Top Aesthetic Header -->
+    <header class="relative z-10 text-center mb-8 sm:mb-10 transition-opacity duration-500" id="header-text">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-pink-200 shadow-sm text-pink-600 text-xs sm:text-sm font-semibold tracking-wide mb-3">
+            <span>🌸</span>
+            <span>A Special Delivery For You</span>
+            <span>🌸</span>
+        </div>
+        <h1 class="serif-title text-3xl sm:text-4xl font-semibold text-pink-900 drop-shadow-sm">
+            You've Got Mail From Arth!
+        </h1>
+    </header>
+
+    <!-- Main Interactive Envelope Stage -->
+    <main class="relative z-20 flex flex-col items-center justify-center my-4">
+        <div id="envelope-stage" class="envelope-stage">
+            <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Interactive pink envelope. Click to open or close.">
+                
+                <!-- Top Folding Flap -->
+                <div class="flap-top"></div>
+
+                <!-- Pop-up Polaroid Video (Swap the video src with your own video URL or local file anytime!) -->
+                <figure class="photo-card" id="photo-card">
+                    <div class="relative overflow-hidden rounded-md bg-pink-100 aspect-[4/4] border border-pink-200">
+                        <video
+                            id="memory-video"
+                            src="f36edf8b-491a-4755-a21b-6d8facfd5c66.mp4"
+                            poster="https://placehold.co/400x400/ffd6e0/c9184a?text=Sweet+Video+%F0%9F%8C%B8"
+                            autoplay
+                            loop
+                            muted
+                            playsinline
+                            class="w-full h-full object-cover"
+                        ></video>
+                        <!-- Cute Washi Tape Accent -->
+                        <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-14 h-3.5 bg-pink-300/70 backdrop-blur-xs rounded-xs rotate-[-2deg] pointer-events-none"></div>
+                    </div>
+                    <figcaption class="handwriting text-center text-xl sm:text-2xl font-bold text-pink-700 mt-2 leading-tight">
+                        A Moment Shared With You🌸
+                    </figcaption>
+                </figure>
+
+                <!-- Pop-up Letter Inside -->
+                <article class="letter" id="letter-card">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b border-pink-200 pb-2.5">
+                            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-pink-400">Sweet Note</span>
+                            <span class="text-pink-400 text-base sm:text-lg">🌷✨</span>
+                        </div>
+                        <h2 class="handwriting text-3xl sm:text-4xl font-bold text-pink-700">
+                            Dearest Sweet Girl Of Mine,
+                        </h2>
+                        <!-- Add as many <p> paragraphs as you want below! The letter will smoothly scroll to show everything. -->
+                        <div class="handwriting text-2xl sm:text-[28px] text-pink-950 leading-[32px] space-y-4">
+                            <p>
+                                It’s been 42 days since October, and I just wanna take a moment to tell you that having you in my life has genuinely become one of my favorite things in this world. Sometimes days pass by so quickly with everything going on, and a simple text or a quick "thank you" never feels like enough to capture everything I feel for you. So I wanted to slow down and put all of it into words for you properly.
+                            </p>
+                            <p>
+                                First, I want you to know just how deeply I appreciate you. I appreciate the little things you do without even realizing how much they matter, like the way you listen, the way you check in, the patience you have, and the gentle warmth you bring into my day just by being yourself. I appreciate your time, your energy, and the effort you put into the moments we share. Even on the busiest or most exhausting days, talking to you or simply knowing you are there makes everything feel lighter, calmer, and so much better. I never take a single second of your presence for granted.
+                            </p>
+                            <p>
+                                I truly adore everything about who you are. I adore your heart, your mind, your humor, your smile, and the way you care so genuinely about the people around you. I adore the little habits and quiet details that make you, you, even the parts of yourself that you might overthink or overlook. Every time we talk, share songs, laugh over random things, or just update each other about our days, I find myself admiring you a little more than I did the day before. You have a way of making ordinary moments feel special without even trying.
+                            </p>
+                            <p>
+                                I cherish you and every single memory we have built since we started talking. Whether it is a long late-night conversation, a random update in the middle of the day, or a quiet moment where we just enjoy each other’s company, I hold onto all of it. You have brought so much brightness, comfort, and peace into my life over these past weeks, and I am endlessly grateful that our paths crossed when they did. I am grateful for your kindness, for your honesty, for the trust you have given me, and simply for the fact that you exist and get to be part of my life.
+                            <p>
+                                More than anything, I never want you to doubt where you stand with me or carry heavy thoughts by yourself. Please don't ever overthink your place in my life, because you are right where I want you to be. You are always safe with me to be completely yourself, to share whatever is on your mind, to have good days and bad days, and to take things at whatever pace feels most comfortable and natural for you. There is no rush and no pressure, because I am not going anywhere. You are the only person I want, the only person who has my heart and my attention, and nobody else even comes close to what you mean to me.
+                            </p>
+                            <p>
+                                I am so proud of you, I am so grateful for you, and I love you so much. Whenever you feel tired, unsure, or overwhelmed by anything, I hope you remember that you always have someone right here in your corner who adores you endlessly, appreciates everything you are, and chooses you every single day.
+                            </p>
+                             <p>
+                                Love, Tantan
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-end justify-between pt-6 mt-6 border-t border-pink-100 shrink-0">
+                        <div class="flex gap-1.5 text-lg sm:text-xl">
+                            <span>🌸</span><span>🌺</span><span>🌷</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="handwriting text-2xl sm:text-3xl font-bold text-pink-600">
+                                With love
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Envelope Front Pockets -->
+                <div class="flap-left"></div>
+                <div class="flap-right"></div>
+                <div class="flap-bottom"></div>
+
+                <!-- Heart Wax Seal -->
+                <div class="wax-seal" title="Click to break seal">
+                    <svg class="w-6 h-6 text-pink-100 drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Interactive Controls & Hint -->
+    <footer class="relative z-20 mt-20 sm:mt-24 flex flex-col items-center gap-3 transition-all duration-500" id="footer-controls">
+        <p id="hint-text" class="animate-pulse-soft px-5 py-2 rounded-full bg-white/80 backdrop-blur-sm text-pink-700 font-semibold text-sm shadow-sm border border-pink-200">
+            ✨ Tap the envelope to open & release flowers ✨
+        </p>
+
+        <div id="action-buttons" class="hidden flex items-center gap-3">
+            <button id="more-flowers-btn" class="px-4 py-2 rounded-full bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-semibold text-sm shadow-md shadow-pink-300/50 transition-all flex items-center gap-1.5 cursor-pointer">
+                <span>🌸</span>
+                <span>More Blooms!</span>
+            </button>
+            <button id="close-envelope-btn" class="px-4 py-2 rounded-full bg-white/90 hover:bg-white active:scale-95 text-pink-700 font-semibold text-sm shadow-md border border-pink-200 transition-all cursor-pointer">
+                Close Envelope
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Interactive Pink Envelope with Flower Burst Physics
+         * Generates delicate SVG blossoms that erupt from the envelope upon opening.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelopeStage = document.getElementById('envelope-stage');
+            const envelope = document.getElementById('envelope');
+            const hintText = document.getElementById('hint-text');
+            const actionButtons = document.getElementById('action-buttons');
+            const moreFlowersBtn = document.getElementById('more-flowers-btn');
+            const closeEnvelopeBtn = document.getElementById('close-envelope-btn');
+            const sparklesContainer = document.getElementById('sparkles-container');
+
+            let isOpen = false;
+            const activeParticles = [];
+            let animationLoopRunning = false;
+
+            // Pre-cached SVG templates so we don't rebuild DOM strings on every burst
+            const flowerPalettes = [
+                { petal: '#ff4d6d', inner: '#ffb3c1', center: '#fff0f3' }, // Ruby Pink Blossom
+                { petal: '#ff85a1', inner: '#ffc2d1', center: '#ffe5ec' }, // Sakura Pink
+                { petal: '#ffb3c6', inner: '#ffe5ec', center: '#ffccd5' }, // Pastel Blush
+                { petal: '#ff7096', inner: '#ff9ebb', center: '#fff3b0' }, // Rose Gold / Yellow Center
+                { petal: '#ffffff', inner: '#ffe5ec', center: '#ff8fa3' }, // White & Pink Daisy
+                { petal: '#f72585', inner: '#ff758f', center: '#ffd6e0' }  // Vibrant Magenta Bloom
+            ];
+
+            function buildFlowerSVG(palette, type) {
+                if (type === 0) {
+                    return `<svg viewBox="0 0 64 64" width="100%" height="100%"><g transform="translate(32,32)">${[0, 72, 144, 216, 288].map(a => `<path d="M0,0 C-10,-12 -12,-26 0,-30 C12,-26 10,-12 0,0 Z" fill="${palette.petal}" transform="rotate(${a})"/><path d="M0,0 C-5,-8 -6,-18 0,-21 C6,-18 5,-8 0,0 Z" fill="${palette.inner}" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="5" fill="${palette.center}"/></g></svg>`;
+                } else if (type === 1) {
+                    return `<svg viewBox="0 0 64 64" width="100%" height="100%"><g transform="translate(32,32)">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="0" cy="-16" rx="6" ry="13" fill="${palette.petal}" transform="rotate(${a})"/>`).join('')}<circle cx="0" cy="0" r="7" fill="${palette.center}"/></g></svg>`;
+                }
+                return `<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 35 C8 25 4 14 12 8 C16 5 20 10 20 10 C20 10 24 5 28 8 C36 14 32 25 20 35 Z" fill="${palette.petal}"/></svg>`;
+            }
+
+            const cachedFlowerSVGs = [];
+            flowerPalettes.forEach(palette => {
+                for (let t = 0; t < 3; t++) {
+                    cachedFlowerSVGs.push(buildFlowerSVG(palette, t));
+                }
+            });
+
+            // 1. Create Aesthetic Floating Background Sparkles & Soft Flowers
+            function createBackgroundAmbience() {
+                const fragment = document.createDocumentFragment();
+
+                // Sparkles
+                for (let i = 0; i < 18; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'bg-sparkle';
+                    const size = Math.random() * 12 + 6;
+                    sparkle.style.width = `${size}px`;
+                    sparkle.style.height = `${size}px`;
+                    sparkle.style.left = `${Math.random() * 100}vw`;
+                    sparkle.style.top = `${Math.random() * 100}vh`;
+                    sparkle.style.animationDelay = `${Math.random() * 6}s`;
+                    sparkle.style.animationDuration = `${Math.random() * 5 + 6}s`;
+                    fragment.appendChild(sparkle);
+                }
+
+                // Soft Aesthetic Background Flowers
+                for (let i = 0; i < 16; i++) {
+                    const bgFlower = document.createElement('div');
+                    bgFlower.className = 'bg-flower';
+                    const size = Math.random() * 34 + 24; // 24px to 58px
+                    bgFlower.style.width = `${size}px`;
+                    bgFlower.style.height = `${size}px`;
+                    bgFlower.style.left = `${Math.random() * 96}vw`;
+                    bgFlower.style.top = `${Math.random() * 96}vh`;
+                    bgFlower.style.opacity = (Math.random() * 0.28 + 0.22).toFixed(2);
+                    bgFlower.style.animationDelay = `${-Math.random() * 14}s`;
+                    bgFlower.style.animationDuration = `${Math.random() * 8 + 11}s`;
+                    bgFlower.innerHTML = cachedFlowerSVGs[Math.floor(Math.random() * cachedFlowerSVGs.length)];
+                    fragment.appendChild(bgFlower);
+                }
+
+                sparklesContainer.appendChild(fragment);
+            }
+
+            // 2. Single Unified RequestAnimationFrame Loop for All Burst Particles
+            function updateParticles() {
+                const screenHeight = window.innerHeight + 60;
+
+                for (let i = activeParticles.length - 1; i >= 0; i--) {
+                    const p = activeParticles[i];
+
+                    if (p.delay > 0) {
+                        p.delay--;
+                        continue;
+                    }
+
+                    if (!p.visible) {
+                        p.el.style.visibility = 'visible';
+                        p.visible = true;
+                    }
+
+                    p.frame++;
+                    if (p.scale < 1) {
+                        p.scale = Math.min(1, p.scale + 0.12);
+                    }
+
+                    p.vx *= p.drag;
+                    p.vy += p.gravity;
+                    const sway = Math.sin(p.frame * 0.08 + p.seed) * 0.6;
+
+                    p.x += p.vx + sway;
+                    p.y += p.vy;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.frame > p.maxFrames * 0.7) {
+                        p.opacity -= 0.025;
+                    }
+
+                    if (p.opacity <= 0 || p.y > screenHeight) {
+                        p.el.remove();
+                        activeParticles.splice(i, 1);
+                    } else {
+                        p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rotation}deg) scale(${p.scale})`;
+                        p.el.style.opacity = p.opacity;
+                    }
+                }
+
+                if (activeParticles.length > 0) {
+                    requestAnimationFrame(updateParticles);
+                } else {
+                    animationLoopRunning = false;
+                }
+            }
+
+            // 3. Burst Flowers Out of the Envelope with GPU-Accelerated Physics
+            function burstFlowers(amount = 38) {
+                const rect = envelope.getBoundingClientRect();
+                const originX = rect.left + rect.width / 2;
+                const originY = rect.top + rect.height * 0.42;
+                const fragment = document.createDocumentFragment();
+
+                for (let i = 0; i < amount; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'burst-flower';
+                    el.style.visibility = 'hidden';
+
+                    const size = Math.random() * 24 + 18;
+                    el.style.width = `${size}px`;
+                    el.style.height = `${size}px`;
+                    el.innerHTML = cachedFlowerSVGs[Math.floor(Math.random() * cachedFlowerSVGs.length)];
+
+                    const startX = originX - size / 2 + (Math.random() - 0.5) * (rect.width * 0.45);
+                    const startY = originY - size / 2 + (Math.random() - 0.5) * 14;
+                    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.85;
+                    const velocity = Math.random() * 11 + 6.5;
+
+                    activeParticles.push({
+                        el,
+                        x: startX,
+                        y: startY,
+                        vx: Math.cos(angle) * velocity,
+                        vy: Math.sin(angle) * velocity,
+                        gravity: 0.20 + Math.random() * 0.08,
+                        drag: 0.985,
+                        rotation: Math.random() * 360,
+                        rotationSpeed: (Math.random() - 0.5) * 11,
+                        opacity: 1,
+                        scale: 0.3,
+                        frame: 0,
+                        maxFrames: 150 + Math.random() * 60,
+                        seed: i,
+                        delay: Math.floor(Math.random() * 14),
+                        visible: false
+                    });
+
+                    fragment.appendChild(el);
+                }
+
+                document.body.appendChild(fragment);
+
+                if (!animationLoopRunning) {
+                    animationLoopRunning = true;
+                    requestAnimationFrame(updateParticles);
+                }
+            }
+
+            // 4. Open / Close Envelope State Handlers
+            function openEnvelope() {
+                if (isOpen) {
+                    // If already open and clicked again, trigger a bigger celebratory flower burst!
+                    burstFlowers(65);
+                    return;
+                }
+
+                isOpen = true;
+                envelopeStage.classList.add('is-open');
+
+                // Update UI prompts
+                hintText.classList.add('hidden');
+                actionButtons.classList.remove('hidden');
+
+                // Trigger a lush, multi-wave flower explosion as the flap opens
+                setTimeout(() => {
+                    burstFlowers(75);
+                }, 160);
+                setTimeout(() => {
+                    burstFlowers(45);
+                }, 360);
+            }
+
+            function closeEnvelope(e) {
+                if (e) e.stopPropagation();
+                isOpen = false;
+                envelopeStage.classList.remove('is-open');
+
+                // Restore UI prompts
+                actionButtons.classList.add('hidden');
+                hintText.classList.remove('hidden');
+            }
+
+            // Event Listeners
+            envelope.addEventListener('click', (e) => {
+                // Allow clicking and scrolling inside the opened letter or photo without re-triggering bursts
+                if (isOpen && (e.target.closest('#letter-card') || e.target.closest('#photo-card'))) {
+                    return;
+                }
+                openEnvelope();
+            });
+            envelope.addEventListener('keydown', (e) => {
+                if (e.target.closest('#letter-card')) {
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            moreFlowersBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                burstFlowers(70);
+            });
+
+            closeEnvelopeBtn.addEventListener('click', closeEnvelope);
+
+            // Initialize ambient sparkles and background flowers
+            createBackgroundAmbience();
+        });
+    </script>
+</body>
+</html>
